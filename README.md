@@ -103,6 +103,7 @@ Customize the plugin’s default configuration with the following options:
   - the used prefix to create the rate limit identifier before storing the data
 - **`redis`**: Object, default: `undefined`
   - the `redis` configuration property will be passed through to `ioredis` creating your custom Redis client
+  - you can also pass an existing, already configured `ioredis` client (see [Bring your own Redis client](#bring-your-own-redis-client))
 - **`extensionPoint`**: String, default: `'onPostAuth'`
   - the [request lifecycle extension point](https://futurestud.io/downloads/hapi/request-lifecycle) for rate limiting
 - **`userAttribute`**: String, default: `'id'`
@@ -173,6 +174,35 @@ await server.register({
 ```
 
 Please check the [async-ratelimiter API](https://github.com/microlinkhq/async-ratelimiter#api) for all options.
+
+
+### Bring your own Redis client
+
+Pass an existing `ioredis` client (version 5 or 6) if your app already maintains a Redis connection, for example a client shared with hapi’s cache providers:
+
+```js
+const Redis = require('ioredis')
+
+const redis = new Redis({ host: '127.0.0.1', port: 6379, password: 'secret', db: 2 })
+
+await server.register({
+  plugin: require('hapi-rate-limitor'),
+  options: {
+    redis,
+    namespace: `${process.env.REDIS_PREFIX}hapi-rate-limitor`,
+    max: 500,
+    duration: 10000
+  }
+})
+
+// went smooth like chocolate :)
+```
+
+A client passed this way is used as-is. `hapi-rate-limitor` will **not** connect it (that’s your client’s own lifecycle) and will **not** close it on server stop — the application owning the client stays in control of the connection. Make sure the client is configured (`host`, `port`, `password`, `db`) before registering the plugin.
+
+A client is recognized by its `ioredis` command methods, not by `instanceof`. That means any `ioredis` version works, and it doesn’t matter whether the plugin and your app resolve the same copy of `ioredis` from `node_modules`.
+
+Sharing one client across environments/tenants keeps keys isolated through the `namespace` prefix: every rate limit key is stored as `<namespace>:<identifier>`.
 
 
 ### Events

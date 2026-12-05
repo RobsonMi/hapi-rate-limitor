@@ -1,6 +1,7 @@
 /// <reference types='node' />
 
 import { Plugin, Request } from '@hapi/hapi';
+import type { Redis, RedisOptions } from 'ioredis';
 
 
 declare module '@hapi/hapi' {
@@ -66,11 +67,15 @@ declare namespace HapiRateLimitor {
 
         /**
          * The Redis configuration used to create and connect an ioRedis instance.
-         * The configuration value can be a connection string or an object.
-         * This property is passed through to ioRedis.
+         * The configuration value can be a connection string or an object, both are
+         * passed through to ioRedis.
+         *
+         * You can also pass an existing, already configured ioRedis client (version 5
+         * or 6). Such a client is used as-is: this plugin neither connects nor closes
+         * it, the application owning the client stays in control of the connection.
          *
          */
-        redis?: string | object;
+        redis?: string | RedisOptions | Redis;
 
         /**
          * The [request lifecycle extension point](https://futurestud.io/downloads/hapi/request-lifecycle) used for rate limiting

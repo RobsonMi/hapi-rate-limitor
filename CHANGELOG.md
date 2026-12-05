@@ -1,6 +1,21 @@
 # Changelog
 
 
+## [4.1.0](https://github.com/RobsonMi/hapi-rate-limitor/compare/v4.0.1...v4.1.0) - 2026-12-05
+
+### Added
+- accept an existing, already configured `ioredis` client as `options.redis` (documented, tested): the plugin neither connects nor closes such a client
+- support `ioredis` 5.x and 6.x
+- CI matrix over Node.js 20/22/24, Redis 6/7 and `ioredis` 5/6
+
+### Changed
+- detect an injected Redis client by its command/event methods instead of `instanceof Redis`, so a client from a different copy or major version of `ioredis` is still recognized
+- `engines` raised to Node.js 20 or later (required by `ioredis` 6)
+
+### Fixed
+- passing a client from another `ioredis` copy no longer falls back to creating a client from the client instance (which connected to `127.0.0.1:6379` without credentials or database)
+
+
 ## [4.0.0](https://github.com/futurestudio/hapi-rate-limitor/compare/v3.1.2...v4.0.0) - 2024-03-25
 
 ### Added
